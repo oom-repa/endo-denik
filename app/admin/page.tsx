@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/access";
+import { requireAdmin } from "@/lib/auth";
 import { listAll } from "@/lib/articles";
 import { CATEGORIES, label } from "@/lib/options";
 

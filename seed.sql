@@ -1,6 +1,6 @@
 -- Fiktivní ukázková data: 60 dní deníku pro demo účet + 4 články se zdroji.
 -- Demo účet se nejdřív zaregistruje v appce (demo@endo-denik-demo.cz), pak: npm run db:seed
--- Spuštění znovu demo deník přepíše. Demo účet je zároveň admin (správa článků).
+-- Spuštění znovu demo deník přepíše. Admina (správa článků) určuje env ADMIN_EMAILS.
 DO $$
 DECLARE
   uid text := (SELECT id::text FROM neon_auth."user" WHERE email = 'demo@endo-denik-demo.cz');
@@ -18,7 +18,6 @@ BEGIN
   PERFORM setseed(0.42);
   DELETE FROM daily_logs WHERE user_id = uid;
   DELETE FROM periods WHERE user_id = uid;
-  INSERT INTO admins (user_id) VALUES (uid) ON CONFLICT DO NOTHING;
   INSERT INTO periods (user_id, start_date)
   VALUES (uid, today - 57), (uid, today - 29), (uid, today - 1);
 

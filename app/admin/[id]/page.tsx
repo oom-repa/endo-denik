@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { saveArticleAction } from "@/app/actions";
-import { requireAdmin } from "@/lib/access";
+import { requireAdmin } from "@/lib/auth";
 import { getArticle } from "@/lib/articles";
 import { CATEGORIES } from "@/lib/options";
 

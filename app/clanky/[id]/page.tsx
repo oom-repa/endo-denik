@@ -1,15 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Disclaimer } from "@/components/disclaimer";
-import { isAdmin } from "@/lib/access";
 import { getArticle, renderMarkdown } from "@/lib/articles";
-import { requireUser } from "@/lib/auth";
+import { isAdmin, requireUser } from "@/lib/auth";
 import { CATEGORIES, label } from "@/lib/options";
 
 export default async function ArticlePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
   const article = await getArticle((await params).id);
-  if (!article || (!article.published && !(await isAdmin(user.id)))) notFound();
+  if (!article || (!article.published && !isAdmin(user))) notFound();
 
   return (
     <article className="flex flex-col gap-4">

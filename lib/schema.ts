@@ -47,6 +47,7 @@ export const articles = pgTable("articles", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Nepoužívá se: admin se určuje podle env ADMIN_EMAILS (lib/auth.ts). Tabulka zůstává z migrace 001.
 export const admins = pgTable("admins", {
   userId: text("user_id").primaryKey(),
 });

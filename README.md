@@ -9,6 +9,7 @@ Deník pro ženy s endometriózou: denní záznam bolesti, symptomů a spouště
 ## Struktura
 
 - `app/zaznam/[datum]` – denní záznam (`components/log-form.tsx`), `app/kalendar`, `app/vzorce`, `app/export` + `app/api/export/pdf`, `app/clanky`, `app/admin` (správa článků), `app/ucet` (export JSON/CSV, smazání účtu)
+- Správa článků (`/admin`) jen pro e-maily v env `ADMIN_EMAILS` (čárkami oddělené); smazání účtu jde přes API Neon Auth (`deleteUser`) v transakci s daty deníku.
 - `app/actions.ts` – server actions (uložení záznamu, „dnes bez potíží“, článek, smazání účtu)
 - `lib/logs.ts` – veškerý přístup k deníku (vždy podle `userId`); `lib/patterns.ts` – vzorce a korelace (čisté funkce); `lib/pdf.ts` – PDF pro lékaře; `lib/options.ts` – číselníky a barvy bolesti
 - `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `seed.sql` – 60 dní fiktivních dat + 4 články
@@ -21,8 +22,7 @@ cp .env.example .env.local   # hodnoty z Neon konzole
 npm install
 npm run db:migrate
 npm run dev                  # zaregistruj demo@endo-denik-demo.cz
-npm run db:seed              # ukázková data pro demo účet (a udělá ho adminem)
-npm run db:make-admin -- zuzka@example.cz   # správkyně článků
+npm run db:seed              # ukázková data pro demo účet
 npm test && npm run lint && npm run build
 ```
 

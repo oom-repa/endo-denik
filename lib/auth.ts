@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { createNeonAuth } from "@neon/auth/next/server";
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
 // Tajemství pro cookies odvozujeme z DATABASE_URL, ať není potřeba další secret.
@@ -29,5 +30,18 @@ export async function currentUser() {
 export async function requireUser() {
   const user = await currentUser();
   if (!user) throw new Error("Nepřihlášený uživatel");
+  return user;
+}
+
+/** Admin (správa článků) = e-mail je v env ADMIN_EMAILS (čárkami oddělený seznam). */
+export function isAdmin(user: { email: string } | null) {
+  const admins = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase());
+  return Boolean(user?.email) && admins.includes(user!.email.toLowerCase());
+}
+
+/** Přihlášený admin; ostatním se správa tváří jako neexistující (404). */
+export async function requireAdmin() {
+  const user = await requireUser();
+  if (!isAdmin(user)) notFound();
   return user;
 }

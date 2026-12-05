@@ -113,8 +113,14 @@ export async function exportAll(userId: string) {
   return { logs, periods: await listPeriodStarts(userId) };
 }
 
-/** Smaže všechna data deníku uživatelky (spouštěče a léky kaskádou). */
-export async function deleteAllData(userId: string) {
-  await db().delete(dailyLogs).where(eq(dailyLogs.userId, userId));
-  await db().delete(periods).where(eq(periods.userId, userId));
+/**
+ * Smaže všechna data deníku uživatelky (spouštěče a léky kaskádou) v jedné transakci.
+ * `andThen` běží uvnitř transakce: když vyhodí chybu, nesmaže se nic.
+ */
+export async function deleteAllData(userId: string, andThen?: () => Promise<void>) {
+  await db().transaction(async (tx) => {
+    await tx.delete(dailyLogs).where(eq(dailyLogs.userId, userId));
+    await tx.delete(periods).where(eq(periods.userId, userId));
+    await andThen?.();
+  });
 }

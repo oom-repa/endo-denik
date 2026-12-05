@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { isAdmin } from "@/lib/access";
-import { currentUser } from "@/lib/auth";
+import { currentUser, isAdmin } from "@/lib/auth";
 import { SignOutButton } from "@/components/sign-out-button";
 import "./globals.css";
 
@@ -19,7 +18,7 @@ const NAV = [
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
-  const admin = user ? await isAdmin(user.id) : false;
+  const admin = isAdmin(user);
 
   return (
     <html lang="cs">
