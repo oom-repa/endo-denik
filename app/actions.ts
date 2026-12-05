@@ -1,14 +1,14 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { auth, requireAdmin, requireUser } from "@/lib/auth";
+import { requireAdmin, requireUser } from "@/lib/auth";
 import { isDate } from "@/lib/dates";
 import { db } from "@/lib/db";
-import { deleteAllData, saveLog, type LogInput } from "@/lib/logs";
+import { saveLog, type LogInput } from "@/lib/logs";
 import { CATEGORIES } from "@/lib/options";
-import { articles } from "@/lib/schema";
+import { admins, articles, dailyLogs, periods } from "@/lib/schema";
 
 const list = (form: FormData, key: string) => form.getAll(key).map(String).filter(Boolean);
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
@@ -89,13 +89,16 @@ export async function saveArticleAction(form: FormData) {
 }
 
 /**
- * Smaže účet se vším. Účet maže API Neon Auth (deleteUser) uvnitř transakce s daty deníku:
- * když smazání účtu selže, data zůstanou a jde to zkusit znovu.
+ * Smaže účet se vším v jedné transakci: buď vše, nebo nic (při chybě zůstane účet i data a jde to zkusit znovu).
+ * Neon Auth samoobslužné mazání (deleteUser) nemá zapnuté (vrací 404), proto mažeme řádek neon_auth."user";
+ * sezení, přihlašovací účty a členství jdou kaskádou.
  */
 export async function deleteAccount() {
   const user = await requireUser();
-  await deleteAllData(user.id, async () => {
-    const { error } = await auth().deleteUser({});
-    if (error) throw new Error(`Smazání účtu se nepovedlo: ${error.message ?? error.status}`);
+  await db().transaction(async (tx) => {
+    await tx.delete(dailyLogs).where(eq(dailyLogs.userId, user.id)); // spouštěče a léky kaskádou
+    await tx.delete(periods).where(eq(periods.userId, user.id));
+    await tx.delete(admins).where(eq(admins.userId, user.id));
+    await tx.execute(sql`delete from neon_auth."user" where id::text = ${user.id}`);
   });
 }

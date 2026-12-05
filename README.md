@@ -9,7 +9,7 @@ Deník pro ženy s endometriózou: denní záznam bolesti, symptomů a spouště
 ## Struktura
 
 - `app/zaznam/[datum]` – denní záznam (`components/log-form.tsx`), `app/kalendar`, `app/vzorce`, `app/export` + `app/api/export/pdf`, `app/clanky`, `app/admin` (správa článků), `app/ucet` (export JSON/CSV, smazání účtu)
-- Správa článků (`/admin`) jen pro e-maily v env `ADMIN_EMAILS` (čárkami oddělené); smazání účtu jde přes API Neon Auth (`deleteUser`) v transakci s daty deníku.
+- Správa článků (`/admin`) jen pro e-maily v env `ADMIN_EMAILS` (čárkami oddělené); smazání účtu maže data i `neon_auth."user"` v jedné transakci, protože Neon Auth samoobslužné `deleteUser` nenabízí (404).
 - `app/actions.ts` – server actions (uložení záznamu, „dnes bez potíží“, článek, smazání účtu)
 - `lib/logs.ts` – veškerý přístup k deníku (vždy podle `userId`); `lib/patterns.ts` – vzorce a korelace (čisté funkce); `lib/pdf.ts` – PDF pro lékaře; `lib/options.ts` – číselníky a barvy bolesti
 - `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `seed.sql` – 60 dní fiktivních dat + 4 články
