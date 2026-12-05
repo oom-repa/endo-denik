@@ -40,7 +40,7 @@ BEGIN
       CASE WHEN cd BETWEEN 1 AND 3 THEN ARRAY['krece', 'silne_krvaceni', 'unava']
            WHEN pain_f >= 4 THEN ARRAY['nadymani', 'unava']
            WHEN random() < 0.3 THEN ARRAY['unava'] ELSE '{}' END,
-      cd = 1,
+      coalesce(cd = 1, false),
       round((5.5 + random() * 3)::numeric * 2) / 2,
       CASE WHEN cd = 1 THEN 'Ráno silné křeče, odpoledne lepší.' WHEN pain_f >= 7 THEN 'Musela jsem odejít z práce dřív.' END
     ) RETURNING id INTO log;
