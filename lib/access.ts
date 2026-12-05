@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { admins } from "@/lib/schema";
@@ -12,6 +13,6 @@ export async function isAdmin(userId: string) {
 
 export async function requireAdmin() {
   const user = await requireUser();
-  if (!(await isAdmin(user.id))) throw new Error("Jen pro správu obsahu");
+  if (!(await isAdmin(user.id))) notFound(); // ostatním se správa tváří jako neexistující
   return user;
 }
