@@ -15,6 +15,8 @@ Deník pro ženy s endometriózou: denní záznam bolesti, symptomů a spouště
 - `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `seed.sql` – 60 dní fiktivních dat + 4 články
 - `tests/` – `node --test` (vzorce; oprávnění jen s `DATABASE_URL`)
 
+Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – server je přeloží na demo účet `demo@endo-denik-demo.cz` s fiktivními daty (`lib/demo-account.ts`), jeho heslo je v env `DEMO_PASSWORD`.
+
 ## Spuštění
 
 ```bash
