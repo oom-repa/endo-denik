@@ -2,9 +2,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { todayPrague } from "@/lib/dates";
+import { ensureDemoData } from "@/lib/demo-data";
 
 export default async function Home() {
-  if (await currentUser()) redirect(`/zaznam/${todayPrague()}`);
+  const user = await currentUser();
+  if (user) {
+    await ensureDemoData(user.id);
+    redirect(`/zaznam/${todayPrague()}`);
+  }
 
   return (
     <div className="mx-auto max-w-md py-8 text-center">
