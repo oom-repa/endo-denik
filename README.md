@@ -1,10 +1,56 @@
 # Endo deník
 
-Deník pro ženy s endometriózou: denní záznam bolesti, symptomů a spouštěčů (do minuty na mobilu), kalendář obarvený podle bolesti, popisné vzorce (bolest podle dne cyklu, korelace spouštěčů), PDF pro lékaře a ozdrojované tipy. Appka neradí léčbu. Zadání: https://trello.com/c/CmAUjDKq
+Deník pro ženy s endometriózou: denní záznam bolesti, symptomů a spouštěčů (do minuty na mobilu), kalendář obarvený podle bolesti, popisné vzorce (bolest podle dne cyklu, korelace spouštěčů), PDF pro lékaře a ozdrojované tipy. Appka neradí léčbu.
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, recharts, pdf-lib; Neon Postgres + Drizzle (jen query builder), Neon Auth (Managed Better Auth, e-mail + heslo). Hosting Vercel (`fra1`), záložně `Dockerfile`.
 
 > **Citlivá data.** Jde o zdravotní údaje. Demo (Vercel Hobby + Neon Free) je jen pro fiktivní data, ne pro skutečné uživatelky. Každý dotaz na deník filtruje podle přihlášené uživatelky (`lib/logs.ts`); test `tests/access.test.ts` ověřuje, že se cizí uživatelka k záznamům nedostane.
+
+## Kontext
+
+Co appka řeší a proč. Tahle sekce je zadání pro vývojáře a coding agenty; zbytek README popisuje, co je hotové a jak to spustit.
+
+### Problém
+Endometrióza postihuje zhruba každou desátou ženu a k diagnóze se čeká roky. Ženy hledají, co potíže zhoršuje a co pomáhá, a lékaři těžko popisují průběh. Obecné menstruační appky nestačí a specializované jsou v angličtině.
+
+### Pro koho
+Ženy s endometriózou. Appka vzniká spolu s pacientkou, která je první uživatelkou a spravuje obsah.
+
+### Co má appka dělat
+- Denní záznam do minuty: bolest 0–10 a kde, symptomy, cyklus (den se počítá sám, tlačítko „začala menstruace“), možné spouštěče (jídlo, aktivita, stres, spánek), léky a jestli pomohly, poznámka. Jeden záznam na den; „dnes bez potíží“ jedním klikem.
+- Kalendář obarvený podle bolesti s vyznačenou menstruací.
+- Vzorce jsou hlavní hodnota: bolest v čase, průměrná bolest podle dne cyklu, četnost symptomů a jednoduchá souvislost spouštěčů řečená větou včetně počtu pozorování.
+- PDF pro lékaře za období: graf, kalendář, hlavní symptomy, dny se silnou bolestí, léky.
+- Články s tipy v kategoriích (strava, pohyb, spánek, komunikace s lékařem, mýty), každý s povinnými zdroji; spravuje je správkyně.
+- Soukromí: každá vidí jen svá data, export dat, smazání účtu se vším.
+- Všude upozornění, že jde o informace a osobní data, ne diagnózu ani léčbu.
+
+### Co záměrně není v rozsahu
+- Předpovědi a „hlídač“ vzplanutí (další fáze, teď jen popisné vzorce), oznámení a připomínky, komunita a sdílení, napojení na lékaře a nositelnou elektroniku, platby, diagnostická tvrzení.
+
+### Hotovo, když
+1. Denní záznam vyplním na mobilu do minuty; kalendář se barví podle bolesti.
+2. Graf bolesti podle dne cyklu ukazuje vzorec; souvislosti spouštěčů jsou srozumitelné věty s počtem pozorování.
+3. Vyexportuju PDF pro lékaře za 90 dní.
+4. Články mají zdroje, všude jsou upozornění a cizí data nikdy nevidím.
+
+### Kde je potenciál a co má prototyp ověřit
+- Jako appka pro jednotlivé ženy komerčně slabé: malý trh, nízká ochota platit, velcí hráči mají náskok.
+- Reálnější cesta je přes gynekologické ambulance a centra endometriózy, které by nástroj platily pro své pacientky (příprava na konzultaci šetří čas lékaře). V Německu existuje appka hrazená pojišťovnami; u nás taková cesta zatím není.
+- Česká mezera je obsah a cesta pacientky českým systémem, tedy hlavně obsahový a komunitní projekt. Doporučení z analýz: začít obsahem a publikem, appka až potom.
+- Ověřit: vydrží uživatelka zapisovat? Přinese jí přehled vzorců a výstup pro lékaře něco?
+
+### Rizika a hranice
+- Appka neradí léčbu. Deník je nízké riziko, rady a předpovědi jsou regulovaná oblast.
+- Obsah musí být podložený zdroji a ideálně garantovaný lékařem; je to trvalý závazek.
+- Zdravotní údaje: na demu jen vymyšlená data, bezplatné tarify hostingu nejsou pro skutečné uživatelky.
+- Vzhled klidný a respektující, bez růžových klišé.
+
+### Zásady pro prototyp
+- Řeší se hlavní průchod, ne okrajové stavy. Appka má vypadat jako hotový produkt, uvnitř zůstat jednoduchá.
+- Nemusí být v produkční kvalitě, ale musí jít snadno hlásit a rychle opravovat chyby.
+- Rozhoduje, jestli prototyp ukáže podnikatelský potenciál nápadu.
+- Repo je veřejné: žádná tajemství, v seedu jen vymyšlená data.
 
 ## Struktura
 
