@@ -59,6 +59,7 @@ Endometrióza postihuje zhruba každou desátou ženu a k diagnóze se čeká ro
 - `app/actions.ts` – server actions (uložení záznamu, „dnes bez potíží“, článek, smazání účtu)
 - `lib/logs.ts` – veškerý přístup k deníku (vždy podle `userId`); `lib/patterns.ts` – vzorce a korelace (čisté funkce); `lib/pdf.ts` – PDF pro lékaře; `lib/options.ts` – číselníky a barvy bolesti
 - `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `seed.sql` – 90 dní fiktivních dat + 4 články a 1 koncept (automaticky při buildu přes `scripts/demo-setup.mjs`)
+- Zpětná vazba: plovoucí tlačítko na každé stránce (`components/feedback.tsx`) a otázky ve správnou chvíli (po 7. dni se záznamem v kalendáři po uložení, palec u zjištění ve Vzorcích, „Bylo to užitečné?“ u článku). `app/api/feedback` uloží hlášení do tabulky `feedback` a s env `FEEDBACK_GITHUB_TOKEN` založí issue v `FEEDBACK_GITHUB_REPO` (výchozí `oom-repa/zpetna-vazba`) se štítkem `endo-denik`. Přikládá se stránka, verze, prohlížeč, okno, poslední chyba z konzole, účet a role a `?od=jmeno` (cookie); záznamy z deníku nikdy (`lib/feedback.ts`).
 - `tests/` – `node --test` (vzorce; oprávnění jen s `DATABASE_URL`)
 
 Vyzkoušení bez registrace: na přihlašovací stránce tlačítka „Vyzkoušet jako …“, nebo ručně (heslo vždy `demo`):

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { currentUser, isAdmin } from "@/lib/auth";
+import { FeedbackButton } from "@/components/feedback";
 import { SignOutButton } from "@/components/sign-out-button";
 import "./globals.css";
 
@@ -44,9 +45,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           )}
         </header>
         <main className="mx-auto max-w-3xl px-4 py-5">{children}</main>
-        <footer className="mx-auto max-w-3xl px-4 pb-8 text-xs text-stone-500">
+        <footer className="mx-auto max-w-3xl px-4 pb-20 text-xs text-stone-500">
           Informační obsah, nenahrazuje lékařskou péči. Vzorce jsou z tvých osobních záznamů, nejde o diagnózu.
         </footer>
+        <FeedbackButton />
       </body>
     </html>
   );

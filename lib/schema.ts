@@ -1,4 +1,4 @@
-import { boolean, date, numeric, pgTable, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, jsonb, numeric, pgTable, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 // Zrcadlí migrations/*.sql – tabulky se zakládají migracemi, ne Drizzlem.
 
@@ -45,6 +45,23 @@ export const articles = pgTable("articles", {
   published: boolean("published").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const feedback = pgTable("feedback", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  kind: text("kind").$type<"chyba" | "napad" | "dojem" | "otazka">().notNull(),
+  text: text("text"),
+  who: text("who"),
+  questionId: text("question_id"),
+  question: text("question"),
+  thumbsUp: boolean("thumbs_up"),
+  userId: text("user_id"),
+  userEmail: text("user_email"),
+  userRole: text("user_role"),
+  od: text("od"),
+  context: jsonb("context").$type<Record<string, string>>().notNull(),
+  githubIssueUrl: text("github_issue_url"),
 });
 
 // Nepoužívá se: admin se určuje podle env ADMIN_EMAILS (lib/auth.ts). Tabulka zůstává z migrace 001.

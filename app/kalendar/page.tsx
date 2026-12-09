@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { addMonths, monthGrid, monthName, todayPrague } from "@/lib/dates";
-import { listLogs, listPeriodStarts } from "@/lib/logs";
+import { FeedbackQuestion } from "@/components/feedback";
+import { countLogs, listLogs, listPeriodStarts } from "@/lib/logs";
 import { label, painColor, painTextColor, SYMPTOMS } from "@/lib/options";
 
 type Search = Promise<{ mesic?: string; ulozeno?: string }>;
@@ -12,9 +13,10 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
   const today = todayPrague();
   const month = mesic && /^\d{4}-\d{2}$/.test(mesic) ? mesic : today.slice(0, 7);
   const user = await requireUser();
-  const [logs, starts] = await Promise.all([
+  const [logs, starts, logCount] = await Promise.all([
     listLogs(user.id, `${month}-01`, `${month}-31`),
     listPeriodStarts(user.id),
+    countLogs(user.id),
   ]);
   const byDate = new Map(logs.map((l) => [l.date, l]));
   const periodDays = new Set(starts);
@@ -23,6 +25,10 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
   return (
     <div>
       {ulozeno && <p className="mb-3 rounded-lg bg-sage/15 px-3 py-2 text-sm text-sage">Záznam uložen.</p>}
+      {/* Po sedmém dni se záznamem, hned po uložení (jednou za návštěvu, po odpovědi už nikdy). */}
+      {ulozeno && logCount >= 7 && (
+        <FeedbackQuestion id="tyden-zapisovani" question="Co vám deník dal a co v něm chybí?" />
+      )}
       <div className="mb-3 flex items-center justify-between">
         <Link href={`/kalendar?mesic=${addMonths(month, -1)}`} className="btn" aria-label="Předchozí měsíc">
           ←
