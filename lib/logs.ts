@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, count, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { db } from "./db.ts";
 import { dailyLogs, logMeds, logTriggers, periods } from "./schema.ts";
 
@@ -52,6 +52,12 @@ async function withDetails(logs: (typeof dailyLogs.$inferSelect)[]): Promise<Ful
     triggers: triggers.filter((t) => t.logId === l.id).map(({ type, tag }) => ({ type, tag })),
     meds: meds.filter((m) => m.logId === l.id).map(({ name, helped }) => ({ name, helped })),
   }));
+}
+
+/** Kolik dní má uživatelka zapsáno (pro otázku po týdnu zapisování). */
+export async function countLogs(userId: string) {
+  const [row] = await db().select({ n: count() }).from(dailyLogs).where(eq(dailyLogs.userId, userId));
+  return row.n;
 }
 
 export async function listPeriodStarts(userId: string) {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Disclaimer } from "@/components/disclaimer";
+import { InlineThumbs } from "@/components/feedback";
 import { getArticle, renderMarkdown } from "@/lib/articles";
 import { isAdmin, requireUser } from "@/lib/auth";
 import { CATEGORIES, label } from "@/lib/options";
@@ -36,6 +37,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
             </li>
           ))}
         </ol>
+      </section>
+      <section className="card">
+        <InlineThumbs id={`clanek:${article.id}`} question="Bylo to užitečné?" />
       </section>
     </article>
   );
