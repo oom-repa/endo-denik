@@ -8,7 +8,7 @@ import { isDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { saveLog, type LogInput } from "@/lib/logs";
 import { CATEGORIES } from "@/lib/options";
-import { admins, articles, dailyLogs, periods } from "@/lib/schema";
+import { admins, articles, dailyLogs, feedback, periods } from "@/lib/schema";
 
 const list = (form: FormData, key: string) => form.getAll(key).map(String).filter(Boolean);
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
@@ -99,6 +99,7 @@ export async function deleteAccount() {
     await tx.delete(dailyLogs).where(eq(dailyLogs.userId, user.id)); // spouštěče a léky kaskádou
     await tx.delete(periods).where(eq(periods.userId, user.id));
     await tx.delete(admins).where(eq(admins.userId, user.id));
+    await tx.update(feedback).set({ userId: null, userEmail: null }).where(eq(feedback.userId, user.id)); // zpětná vazba zůstane anonymně
     await tx.execute(sql`delete from neon_auth."user" where id::text = ${user.id}`);
   });
 }
