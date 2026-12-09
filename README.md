@@ -58,17 +58,22 @@ Endometrióza postihuje zhruba každou desátou ženu a k diagnóze se čeká ro
 - Správa článků (`/admin`) jen pro e-maily v env `ADMIN_EMAILS` (čárkami oddělené); smazání účtu maže data i `neon_auth."user"` v jedné transakci, protože Neon Auth samoobslužné `deleteUser` nenabízí (404).
 - `app/actions.ts` – server actions (uložení záznamu, „dnes bez potíží“, článek, smazání účtu)
 - `lib/logs.ts` – veškerý přístup k deníku (vždy podle `userId`); `lib/patterns.ts` – vzorce a korelace (čisté funkce); `lib/pdf.ts` – PDF pro lékaře; `lib/options.ts` – číselníky a barvy bolesti
-- `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `seed.sql` – 90 dní fiktivních dat + 4 články a 1 koncept
+- `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `seed.sql` – 90 dní fiktivních dat + 4 články a 1 koncept (automaticky při buildu přes `scripts/demo-setup.mjs`)
 - `tests/` – `node --test` (vzorce; oprávnění jen s `DATABASE_URL`)
 
 Vyzkoušení bez registrace: na přihlašovací stránce tlačítka „Vyzkoušet jako …“, nebo ručně (heslo vždy `demo`):
 
-| Jméno | Role | Účet |
-|---|---|---|
-| `demo` | uživatelka (deník se 3 měsíci záznamů) | `demo@endo-denik-demo.cz` |
-| `demo-spravkyne` | správkyně článků (`/admin`) | `demo-spravkyne@endo-denik-demo.cz` |
+| Jméno | Role |
+|---|---|
+| `demo1` | uživatelka (deník se 3 měsíci záznamů, vzorce, PDF) |
+| `demo2` | správkyně obsahu (správa článků `/admin`) |
 
-Server jméno přeloží na demo účet s fiktivními daty (`lib/demo-account.ts`); heslo obou účtů je v env `DEMO_PASSWORD`. Role demo účtů je pevná v kódu, `ADMIN_EMAILS` ji nemění. Kdo ještě nemá žádný záznam, dostane po přihlášení fiktivní 4 týdny deníku (`lib/demo-data.ts`).
+Původní `demo` / `demo` funguje dál jako alias pro `demo2`. Server jméno přeloží na technický e-mail (`demoN@endo-denik-demo.cz`, uživatel ho nevidí) a heslo z env `DEMO_PASSWORD` (`lib/demo-account.ts`, seznam účtů v `lib/demo-accounts.mjs`). Role demo účtů je pevná v kódu, `ADMIN_EMAILS` ji nemění. Kdo ještě nemá žádný záznam, dostane po přihlášení fiktivní 4 týdny deníku (`lib/demo-data.ts`).
+
+Demo účty i ukázková data vznikají samy, nic se nespouští ručně:
+- **Při produkčním buildu** (`vercel-build`: migrace → `scripts/demo-setup.mjs` → `next build`; v Dockeru při startu) se idempotentně založí chybějící demo účty a nahraje `seed.sql` (deník demo uživatelky obnovený k dnešku, chybějící články).
+- **Pojistka při přihlášení**: před přihlášením demo jménem server účet ověří a případně založí (`lib/demo-ensure.ts`).
+- Účty se zapisují přímo do schématu `neon_auth` (Neon Auth = Managed Better Auth, uživatelé žijí v naší databázi): `user` s ověřeným e-mailem + `account` typu `credential` s hashem hesla ve formátu Better Auth (scrypt, `lib/demo-provision.mjs`; kompatibilitu hlídá test). Nezávisí to na trusted domains, webhooku `user.before_create` ani na ověřování e-mailu. Když se `DEMO_PASSWORD` změní, heslo účtů se při dalším buildu nebo přihlášení srovná.
 
 ## Spuštění
 
@@ -76,8 +81,8 @@ Server jméno přeloží na demo účet s fiktivními daty (`lib/demo-account.ts
 cp .env.example .env.local   # hodnoty z Neon konzole
 npm install
 npm run db:migrate
-npm run dev                  # zaregistruj oba demo účty (heslo = DEMO_PASSWORD)
-npm run db:seed              # ukázková data pro demo účet
+npm run db:seed              # demo účty + ukázková data (totéž běží samo při buildu)
+npm run dev
 npm test && npm run lint && npm run build
 ```
 

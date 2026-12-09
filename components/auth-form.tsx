@@ -65,7 +65,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       </button>
       {mode === "sign-in" && (
         <div className="mt-4 flex flex-col gap-2 border-t border-stone-200 pt-4">
-          <p className="text-sm text-stone-500">Vyzkoušení bez registrace (heslo vždy {DEMO_PASSWORD_LOGIN}):</p>
+          <p className="text-sm text-stone-500">Vyzkoušení bez registrace (jméno demo1, demo2…, heslo vždy {DEMO_PASSWORD_LOGIN}):</p>
           {DEMO_ACCOUNTS.map((a) => (
             <button
               key={a.login}
@@ -78,7 +78,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
             >
               <span className="font-semibold">Vyzkoušet jako {a.role}</span>
               <span className="text-xs text-stone-500">
-                jméno {a.login} · {a.description}
+                {a.login} – {a.role} · {a.description}
               </span>
             </button>
           ))}

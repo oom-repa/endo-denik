@@ -1,12 +1,12 @@
--- Fiktivní ukázková data: 90 dní deníku pro demo uživatelku, 4 publikované články se zdroji
--- a rozpracovaný koncept pro demo správkyni.
--- Demo účty se nejdřív zaregistrují v appce (demo@endo-denik-demo.cz, demo-spravkyne@endo-denik-demo.cz),
--- pak: npm run db:seed. Spuštění znovu demo deník přepíše. Role demo účtů je pevná (lib/demo-account.ts),
--- ostatní adminy určuje env ADMIN_EMAILS. Demo správkyně dostane vlastní ukázkový deník po prvním
--- otevření stránky Dnes (lib/demo-data.ts).
+-- Fiktivní ukázková data: 90 dní deníku pro demo uživatelku (demo1), 4 publikované články se zdroji
+-- a rozpracovaný koncept pro demo správkyni (demo2).
+-- Spouští se automaticky při produkčním buildu po migracích (scripts/demo-setup.mjs), který předtím
+-- založí demo účty. Idempotentní: deník demo uživatelky se obnoví k dnešku, chybějící články se doplní.
+-- Role demo účtů je pevná (lib/demo-accounts.mjs), ostatní adminy určuje env ADMIN_EMAILS.
+-- Demo správkyně dostane vlastní ukázkový deník po prvním otevření stránky Dnes (lib/demo-data.ts).
 DO $$
 DECLARE
-  uid text := (SELECT id::text FROM neon_auth."user" WHERE email = 'demo@endo-denik-demo.cz');
+  uid text := (SELECT id::text FROM neon_auth."user" WHERE email = 'demo1@endo-denik-demo.cz');
   today date := (now() AT TIME ZONE 'Europe/Prague')::date;
   d date;
   cd int;
@@ -16,7 +16,8 @@ DECLARE
   log uuid;
 BEGIN
   IF uid IS NULL THEN
-    RAISE EXCEPTION 'Nejdřív zaregistruj demo@endo-denik-demo.cz';
+    RAISE NOTICE 'Demo účet demo1@endo-denik-demo.cz neexistuje, deník přeskakuji';
+    RETURN;
   END IF;
   PERFORM setseed(0.42);
   DELETE FROM daily_logs WHERE user_id = uid;
@@ -62,14 +63,9 @@ BEGIN
   ) WHERE l.user_id = uid;
 END $$;
 
-DELETE FROM articles WHERE title IN (
-  'Strava a endometrióza: co víme a co ne',
-  'Pohyb, když bolí',
-  'Jak se připravit na návštěvu gynekologa',
-  'Pět mýtů o endometrióze',
-  'Spánek a bolest'
-);
-INSERT INTO articles (title, category, body_md, sources, published) VALUES
+-- Články se jen doplní, pokud chybí (podle názvu); úpravy ve správě se nepřepíšou.
+INSERT INTO articles (title, category, body_md, sources, published)
+SELECT * FROM (VALUES
 ('Strava a endometrióza: co víme a co ne', 'strava',
 'Mnoho žen pozoruje, že některá jídla jejich potíže zhoršují. **Výzkum zatím nepotvrdil žádnou univerzální „endo dietu“.**
 
@@ -113,10 +109,8 @@ Není univerzálním řešením a o léčbě se rozhoduje individuálně s léka
 
 ## Mýtus 5: Endometrióza je vzácná
 Podle WHO postihuje zhruba 10 % žen v reprodukčním věku.',
-ARRAY['https://www.who.int/news-room/fact-sheets/detail/endometriosis', 'https://www.nhs.uk/conditions/endometriosis/'], true);
-
+ARRAY['https://www.who.int/news-room/fact-sheets/detail/endometriosis', 'https://www.nhs.uk/conditions/endometriosis/'], true),
 -- Koncept pro demo správkyni (nepublikovaný, uživatelky ho nevidí).
-INSERT INTO articles (title, category, body_md, sources, published) VALUES
 ('Spánek a bolest', 'spanek',
 'Bolest a špatný spánek se často navzájem zhoršují.
 
@@ -125,4 +119,6 @@ INSERT INTO articles (title, category, body_md, sources, published) VALUES
 - Jestli se ti po horší noci bolest druhý den zvyšuje.
 
 _Rozpracováno: doplnit tipy a ověřit zdroje._',
-ARRAY['https://www.nhs.uk/conditions/endometriosis/'], false);
+ARRAY['https://www.nhs.uk/conditions/endometriosis/'], false)
+) AS v (title, category, body_md, sources, published)
+WHERE NOT EXISTS (SELECT 1 FROM articles a WHERE a.title = v.title);
