@@ -1,6 +1,9 @@
--- Fiktivní ukázková data: 60 dní deníku pro demo účet + 4 články se zdroji.
--- Demo účet se nejdřív zaregistruje v appce (demo@endo-denik-demo.cz), pak: npm run db:seed
--- Spuštění znovu demo deník přepíše. Admina (správa článků) určuje env ADMIN_EMAILS.
+-- Fiktivní ukázková data: 90 dní deníku pro demo uživatelku, 4 publikované články se zdroji
+-- a rozpracovaný koncept pro demo správkyni.
+-- Demo účty se nejdřív zaregistrují v appce (demo@endo-denik-demo.cz, demo-spravkyne@endo-denik-demo.cz),
+-- pak: npm run db:seed. Spuštění znovu demo deník přepíše. Role demo účtů je pevná (lib/demo-account.ts),
+-- ostatní adminy určuje env ADMIN_EMAILS. Demo správkyně dostane vlastní ukázkový deník po prvním
+-- otevření stránky Dnes (lib/demo-data.ts).
 DO $$
 DECLARE
   uid text := (SELECT id::text FROM neon_auth."user" WHERE email = 'demo@endo-denik-demo.cz');
@@ -19,9 +22,9 @@ BEGIN
   DELETE FROM daily_logs WHERE user_id = uid;
   DELETE FROM periods WHERE user_id = uid;
   INSERT INTO periods (user_id, start_date)
-  VALUES (uid, today - 57), (uid, today - 29), (uid, today - 1);
+  VALUES (uid, today - 85), (uid, today - 57), (uid, today - 29), (uid, today - 1);
 
-  FOR i IN REVERSE 59..0 LOOP
+  FOR i IN REVERSE 89..0 LOOP
     d := today - i;
     cd := (SELECT d - max(start_date) + 1 FROM periods WHERE user_id = uid AND start_date <= d);
     dairy := random() < 0.3;
@@ -63,7 +66,8 @@ DELETE FROM articles WHERE title IN (
   'Strava a endometrióza: co víme a co ne',
   'Pohyb, když bolí',
   'Jak se připravit na návštěvu gynekologa',
-  'Pět mýtů o endometrióze'
+  'Pět mýtů o endometrióze',
+  'Spánek a bolest'
 );
 INSERT INTO articles (title, category, body_md, sources, published) VALUES
 ('Strava a endometrióza: co víme a co ne', 'strava',
@@ -110,3 +114,15 @@ Není univerzálním řešením a o léčbě se rozhoduje individuálně s léka
 ## Mýtus 5: Endometrióza je vzácná
 Podle WHO postihuje zhruba 10 % žen v reprodukčním věku.',
 ARRAY['https://www.who.int/news-room/fact-sheets/detail/endometriosis', 'https://www.nhs.uk/conditions/endometriosis/'], true);
+
+-- Koncept pro demo správkyni (nepublikovaný, uživatelky ho nevidí).
+INSERT INTO articles (title, category, body_md, sources, published) VALUES
+('Spánek a bolest', 'spanek',
+'Bolest a špatný spánek se často navzájem zhoršují.
+
+## Co si všímat
+- Kolik hodin spíš ve dnech s větší bolestí (zapisuje se v deníku).
+- Jestli se ti po horší noci bolest druhý den zvyšuje.
+
+_Rozpracováno: doplnit tipy a ověřit zdroje._',
+ARRAY['https://www.nhs.uk/conditions/endometriosis/'], false);

@@ -58,10 +58,17 @@ Endometrióza postihuje zhruba každou desátou ženu a k diagnóze se čeká ro
 - Správa článků (`/admin`) jen pro e-maily v env `ADMIN_EMAILS` (čárkami oddělené); smazání účtu maže data i `neon_auth."user"` v jedné transakci, protože Neon Auth samoobslužné `deleteUser` nenabízí (404).
 - `app/actions.ts` – server actions (uložení záznamu, „dnes bez potíží“, článek, smazání účtu)
 - `lib/logs.ts` – veškerý přístup k deníku (vždy podle `userId`); `lib/patterns.ts` – vzorce a korelace (čisté funkce); `lib/pdf.ts` – PDF pro lékaře; `lib/options.ts` – číselníky a barvy bolesti
-- `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `seed.sql` – 60 dní fiktivních dat + 4 články
+- `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `seed.sql` – 90 dní fiktivních dat + 4 články a 1 koncept
 - `tests/` – `node --test` (vzorce; oprávnění jen s `DATABASE_URL`)
 
-Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – server je přeloží na demo účet `demo@endo-denik-demo.cz` s fiktivními daty (`lib/demo-account.ts`), jeho heslo je v env `DEMO_PASSWORD`. Kdo ještě nemá žádný záznam, dostane po přihlášení fiktivní 4 týdny deníku (`lib/demo-data.ts`).
+Vyzkoušení bez registrace: na přihlašovací stránce tlačítka „Vyzkoušet jako …“, nebo ručně (heslo vždy `demo`):
+
+| Jméno | Role | Účet |
+|---|---|---|
+| `demo` | uživatelka (deník se 3 měsíci záznamů) | `demo@endo-denik-demo.cz` |
+| `demo-spravkyne` | správkyně článků (`/admin`) | `demo-spravkyne@endo-denik-demo.cz` |
+
+Server jméno přeloží na demo účet s fiktivními daty (`lib/demo-account.ts`); heslo obou účtů je v env `DEMO_PASSWORD`. Role demo účtů je pevná v kódu, `ADMIN_EMAILS` ji nemění. Kdo ještě nemá žádný záznam, dostane po přihlášení fiktivní 4 týdny deníku (`lib/demo-data.ts`).
 
 ## Spuštění
 
@@ -69,7 +76,7 @@ Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – serve
 cp .env.example .env.local   # hodnoty z Neon konzole
 npm install
 npm run db:migrate
-npm run dev                  # zaregistruj demo@endo-denik-demo.cz
+npm run dev                  # zaregistruj oba demo účty (heslo = DEMO_PASSWORD)
 npm run db:seed              # ukázková data pro demo účet
 npm test && npm run lint && npm run build
 ```

@@ -3,32 +3,38 @@
 import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD_LOGIN } from "@/lib/demo-account";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
-  // onSubmit místo `action`: React po akci formulář vyprázdní a po špatném hesle by zmizel i e-mail.
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
+  async function run(action: () => Promise<{ error?: unknown }>, home = "/") {
     setPending(true);
     setError("");
-    const email = String(form.get("email"));
-    const password = String(form.get("password"));
     try {
       // @neon/auth při chybě (např. špatné heslo) výjimku vyhazuje, jindy ji vrací v `error`.
-      const { error } =
-        mode === "sign-up"
-          ? await authClient.signUp.email({ email, password, name: String(form.get("name")) })
-          : await authClient.signIn.email({ email, password });
+      const { error } = await action();
       if (error) throw error;
-      window.location.replace("/");
+      window.location.replace(home);
     } catch (e) {
       const message = (e as { message?: string } | null)?.message ?? "";
       setError(message === "Invalid email or password" ? "Špatný e-mail nebo heslo" : message || "Nepovedlo se");
       setPending(false);
     }
+  }
+
+  // onSubmit místo `action`: React po akci formulář vyprázdní a po špatném hesle by zmizel i e-mail.
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get("email"));
+    const password = String(form.get("password"));
+    run(() =>
+      mode === "sign-up"
+        ? authClient.signUp.email({ email, password, name: String(form.get("name")) })
+        : authClient.signIn.email({ email, password }),
+    );
   }
 
   return (
@@ -53,11 +59,31 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         required
         className="input"
       />
-      {mode === "sign-in" && <p className="text-sm text-stone-500">Vyzkoušení: jméno demo, heslo demo</p>}
       {error && <p className="text-red-700">{error}</p>}
       <button disabled={pending} className="btn-primary">
         {mode === "sign-up" ? "Zaregistrovat" : "Přihlásit"}
       </button>
+      {mode === "sign-in" && (
+        <div className="mt-4 flex flex-col gap-2 border-t border-stone-200 pt-4">
+          <p className="text-sm text-stone-500">Vyzkoušení bez registrace (heslo vždy {DEMO_PASSWORD_LOGIN}):</p>
+          {DEMO_ACCOUNTS.map((a) => (
+            <button
+              key={a.login}
+              type="button"
+              disabled={pending}
+              className="btn flex flex-col items-start text-left"
+              onClick={() =>
+                run(() => authClient.signIn.email({ email: a.login, password: DEMO_PASSWORD_LOGIN }), a.home)
+              }
+            >
+              <span className="font-semibold">Vyzkoušet jako {a.role}</span>
+              <span className="text-xs text-stone-500">
+                jméno {a.login} · {a.description}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
       {mode === "sign-up" ? (
         <Link href="/auth/sign-in" className="text-sm text-stone-500">
           Už mám účet
