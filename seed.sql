@@ -1,12 +1,12 @@
--- Fiktivní ukázková data: 90 dní deníku pro demo uživatelku (demo1), 4 publikované články se zdroji
--- a rozpracovaný koncept pro demo správkyni (demo2).
+-- Fiktivní ukázková data: 90 dní deníku pro uživatelku Janu (uzivatelka.jana), 4 publikované články se zdroji
+-- a rozpracovaný koncept pro provozovatele (provozovatel).
 -- Spouští se automaticky při produkčním buildu po migracích (scripts/demo-setup.mjs), který předtím
--- založí demo účty. Idempotentní: deník demo uživatelky se obnoví k dnešku, chybějící články se doplní.
+-- založí demo účty. Idempotentní: deník Jany se obnoví k dnešku, chybějící články se doplní.
 -- Role demo účtů je pevná (lib/demo-accounts.mjs), ostatní adminy určuje env ADMIN_EMAILS.
--- Demo správkyně dostane vlastní ukázkový deník po prvním otevření stránky Dnes (lib/demo-data.ts).
+-- Provozovatel dostane vlastní ukázkový deník po prvním otevření stránky Dnes (lib/demo-data.ts).
 DO $$
 DECLARE
-  uid text := (SELECT id::text FROM neon_auth."user" WHERE email = 'demo1@endo-denik-demo.cz');
+  uid text := (SELECT id::text FROM neon_auth."user" WHERE email = 'uzivatelka.jana@endo-denik-demo.cz');
   today date := (now() AT TIME ZONE 'Europe/Prague')::date;
   d date;
   cd int;
@@ -16,7 +16,7 @@ DECLARE
   log uuid;
 BEGIN
   IF uid IS NULL THEN
-    RAISE NOTICE 'Demo účet demo1@endo-denik-demo.cz neexistuje, deník přeskakuji';
+    RAISE NOTICE 'Demo účet uzivatelka.jana@endo-denik-demo.cz neexistuje, deník přeskakuji';
     RETURN;
   END IF;
   PERFORM setseed(0.42);
@@ -110,7 +110,7 @@ Není univerzálním řešením a o léčbě se rozhoduje individuálně s léka
 ## Mýtus 5: Endometrióza je vzácná
 Podle WHO postihuje zhruba 10 % žen v reprodukčním věku.',
 ARRAY['https://www.who.int/news-room/fact-sheets/detail/endometriosis', 'https://www.nhs.uk/conditions/endometriosis/'], true),
--- Koncept pro demo správkyni (nepublikovaný, uživatelky ho nevidí).
+-- Koncept pro provozovatele (nepublikovaný, uživatelky ho nevidí).
 ('Spánek a bolest', 'spanek',
 'Bolest a špatný spánek se často navzájem zhoršují.
 

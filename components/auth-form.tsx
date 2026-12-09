@@ -41,13 +41,13 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     <form onSubmit={submit} className="mx-auto mt-16 flex max-w-sm flex-col gap-3 px-4">
       <h1 className="text-2xl font-bold">{mode === "sign-up" ? "Registrace" : "Přihlášení"}</h1>
       {mode === "sign-up" && <input name="name" placeholder="Jméno" required className="input" />}
-      {/* Při přihlášení type="text", aby prošlo i jméno „demo“ (na demo účet ho přeloží server). */}
+      {/* Při přihlášení type="text", aby prošla i demo jména jako „uzivatelka.jana“ (na demo účet ho přeloží server). */}
       <input
         name="email"
         type={mode === "sign-up" ? "email" : "text"}
         inputMode="email"
         autoCapitalize="none"
-        placeholder="E-mail"
+        placeholder={mode === "sign-up" ? "E-mail" : "E-mail nebo demo jméno"}
         required
         className="input"
       />
@@ -65,7 +65,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       </button>
       {mode === "sign-in" && (
         <div className="mt-4 flex flex-col gap-2 border-t border-stone-200 pt-4">
-          <p className="text-sm text-stone-500">Vyzkoušení bez registrace (jméno demo1, demo2…, heslo vždy {DEMO_PASSWORD_LOGIN}):</p>
+          <p className="text-sm text-stone-500">Vyzkoušení bez registrace (heslo vždy {DEMO_PASSWORD_LOGIN}):</p>
           {DEMO_ACCOUNTS.map((a) => (
             <button
               key={a.login}
@@ -76,9 +76,11 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
                 run(() => authClient.signIn.email({ email: a.login, password: DEMO_PASSWORD_LOGIN }), a.home)
               }
             >
-              <span className="font-semibold">Vyzkoušet jako {a.role}</span>
+              <span className="font-semibold">
+                Vyzkoušet jako {a.title} – {a.login}
+              </span>
               <span className="text-xs text-stone-500">
-                {a.login} – {a.role} · {a.description}
+                {a.role} · {a.description}
               </span>
             </button>
           ))}

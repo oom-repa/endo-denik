@@ -28,7 +28,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/" className="font-semibold text-clay">
               Endo deník
             </Link>
-            <span className="ml-auto text-sm">
+            <span className="ml-auto flex items-center gap-3 text-sm">
+              {user?.name && <span className="hidden text-stone-500 sm:inline">{user.name}</span>}
               {user ? <SignOutButton /> : <Link href="/auth/sign-in">Přihlásit</Link>}
             </span>
           </div>

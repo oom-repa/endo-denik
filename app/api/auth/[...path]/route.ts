@@ -18,7 +18,7 @@ export async function POST(request: Request, context: Context) {
       return Response.json({ message: "Registrace je jen pro pozvané" }, { status: 403 });
     }
   }
-  // Přihlášení „demoN“ / „demo“ (i alias „demo“ / „demo“) přeložíme na demo účet; heslo je jen v env DEMO_PASSWORD.
+  // Přihlášení demo jménem (např. „uzivatelka.jana“ / „demo“, i skryté aliasy „demoN“, „demo“) přeložíme na demo účet; heslo je jen v env DEMO_PASSWORD.
   // Chybějící demo účet se tu pojistně založí (běžně vzniká už při buildu, scripts/demo-setup.mjs).
   if (path.join("/").endsWith("sign-in/email")) {
     const body = await request.clone().json().catch(() => ({}));

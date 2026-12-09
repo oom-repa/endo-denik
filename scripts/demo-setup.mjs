@@ -1,6 +1,6 @@
 // Demo účty + ukázková data, automaticky po migracích (vercel-build, Docker start). Idempotentní:
 // 1) založí chybějící demo účty v neon_auth (lib/demo-provision.mjs), heslo z env DEMO_PASSWORD,
-// 2) nahraje seed.sql (deník demo uživatelky se obnoví k dnešku, chybějící články se doplní).
+// 2) nahraje seed.sql (deník uživatelky Jany se obnoví k dnešku, chybějící články se doplní).
 // Na Vercelu jen při produkčním buildu (jako migrace), preview deploye databázi nemění.
 // Chyba tu build nezastaví: demo účet se pojistně založí i při prvním přihlášení.
 import { readFile } from "node:fs/promises";

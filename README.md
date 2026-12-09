@@ -63,15 +63,15 @@ Endometrióza postihuje zhruba každou desátou ženu a k diagnóze se čeká ro
 
 Vyzkoušení bez registrace: na přihlašovací stránce tlačítka „Vyzkoušet jako …“, nebo ručně (heslo vždy `demo`):
 
-| Jméno | Role |
+| Jméno | Role v appce |
 |---|---|
-| `demo1` | uživatelka (deník se 3 měsíci záznamů, vzorce, PDF) |
-| `demo2` | správkyně obsahu (správa článků `/admin`) |
+| `uzivatelka.jana` | uživatelka Jana Nováková (deník se 3 měsíci záznamů, vzorce, PDF) |
+| `provozovatel` | provozovatel, správa obsahu (správa článků `/admin`) |
 
-Původní `demo` / `demo` funguje dál jako alias pro `demo2`. Server jméno přeloží na technický e-mail (`demoN@endo-denik-demo.cz`, uživatel ho nevidí) a heslo z env `DEMO_PASSWORD` (`lib/demo-account.ts`, seznam účtů v `lib/demo-accounts.mjs`). Role demo účtů je pevná v kódu, `ADMIN_EMAILS` ji nemění. Kdo ještě nemá žádný záznam, dostane po přihlášení fiktivní 4 týdny deníku (`lib/demo-data.ts`).
+Starší `demo1` (= `uzivatelka.jana`), `demo2` a `demo` (= `provozovatel`) fungují dál jako skryté aliasy, na stránce se neukazují. Server jméno přeloží na technický e-mail (`<jméno>@endo-denik-demo.cz`, uživatel ho nevidí) a heslo z env `DEMO_PASSWORD` (`lib/demo-account.ts`, seznam účtů, aliasů a zobrazovaných jmen v `lib/demo-accounts.mjs`). Role demo účtů je pevná v kódu, `ADMIN_EMAILS` ji nemění. Zobrazované jméno (hlavička, PDF pro lékaře) se při zakládání účtu srovná podle seznamu. Původní účty `demoN@endo-denik-demo.cz` v databázi zůstávají, nikdo se na ně už nepřihlašuje. Kdo ještě nemá žádný záznam, dostane po přihlášení fiktivní 4 týdny deníku (`lib/demo-data.ts`).
 
 Demo účty i ukázková data vznikají samy, nic se nespouští ručně:
-- **Při produkčním buildu** (`vercel-build`: migrace → `scripts/demo-setup.mjs` → `next build`; v Dockeru při startu) se idempotentně založí chybějící demo účty a nahraje `seed.sql` (deník demo uživatelky obnovený k dnešku, chybějící články).
+- **Při produkčním buildu** (`vercel-build`: migrace → `scripts/demo-setup.mjs` → `next build`; v Dockeru při startu) se idempotentně založí chybějící demo účty a nahraje `seed.sql` (deník uživatelky Jany obnovený k dnešku, chybějící články).
 - **Pojistka při přihlášení**: před přihlášením demo jménem server účet ověří a případně založí (`lib/demo-ensure.ts`).
 - Účty se zapisují přímo do schématu `neon_auth` (Neon Auth = Managed Better Auth, uživatelé žijí v naší databázi): `user` s ověřeným e-mailem + `account` typu `credential` s hashem hesla ve formátu Better Auth (scrypt, `lib/demo-provision.mjs`; kompatibilitu hlídá test). Nezávisí to na trusted domains, webhooku `user.before_create` ani na ověřování e-mailu. Když se `DEMO_PASSWORD` změní, heslo účtů se při dalším buildu nebo přihlášení srovná.
 
