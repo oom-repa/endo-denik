@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { currentUser, isAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { DEMO_EMAIL } from "@/lib/demo-account";
+import { isDemoEmail } from "@/lib/demo-account";
 import { APP_LABEL, buildIssue, DEFAULT_FEEDBACK_REPO, normalizeFeedback, type Feedback, type FeedbackMeta } from "@/lib/feedback";
 import { feedback as feedbackTable } from "@/lib/schema";
 
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   const od = (await cookies()).get("od")?.value;
   const meta: FeedbackMeta = {
     userEmail: user?.email ?? null,
-    userRole: !user ? "nepřihlášená" : isAdmin(user) ? "správkyně" : user.email === DEMO_EMAIL ? "demo účet" : "uživatelka",
+    userRole: !user ? "nepřihlášená" : isDemoEmail(user.email) ? "demo účet" : isAdmin(user) ? "správkyně" : "uživatelka",
     od: od ? decodeURIComponent(od).slice(0, 100) : null,
   };
   const context = { ...input.context, version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "lokální" };

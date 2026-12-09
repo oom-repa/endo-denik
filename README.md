@@ -58,11 +58,23 @@ Endometrióza postihuje zhruba každou desátou ženu a k diagnóze se čeká ro
 - Správa článků (`/admin`) jen pro e-maily v env `ADMIN_EMAILS` (čárkami oddělené); smazání účtu maže data i `neon_auth."user"` v jedné transakci, protože Neon Auth samoobslužné `deleteUser` nenabízí (404).
 - `app/actions.ts` – server actions (uložení záznamu, „dnes bez potíží“, článek, smazání účtu)
 - `lib/logs.ts` – veškerý přístup k deníku (vždy podle `userId`); `lib/patterns.ts` – vzorce a korelace (čisté funkce); `lib/pdf.ts` – PDF pro lékaře; `lib/options.ts` – číselníky a barvy bolesti
-- `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `seed.sql` – 60 dní fiktivních dat + 4 články
+- `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `seed.sql` – 90 dní fiktivních dat + 4 články a 1 koncept (automaticky při buildu přes `scripts/demo-setup.mjs`)
 - Zpětná vazba: plovoucí tlačítko na každé stránce (`components/feedback.tsx`) a otázky ve správnou chvíli (po 7. dni se záznamem v kalendáři po uložení, palec u zjištění ve Vzorcích, „Bylo to užitečné?“ u článku). `app/api/feedback` uloží hlášení do tabulky `feedback` a s env `FEEDBACK_GITHUB_TOKEN` založí issue v `FEEDBACK_GITHUB_REPO` (výchozí `oom-repa/zpetna-vazba`) se štítkem `endo-denik`. Přikládá se stránka, verze, prohlížeč, okno, poslední chyba z konzole, účet a role a `?od=jmeno` (cookie); záznamy z deníku nikdy (`lib/feedback.ts`).
 - `tests/` – `node --test` (vzorce; oprávnění jen s `DATABASE_URL`)
 
-Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – server je přeloží na demo účet `demo@endo-denik-demo.cz` s fiktivními daty (`lib/demo-account.ts`), jeho heslo je v env `DEMO_PASSWORD`. Kdo ještě nemá žádný záznam, dostane po přihlášení fiktivní 4 týdny deníku (`lib/demo-data.ts`).
+Vyzkoušení bez registrace: na přihlašovací stránce tlačítka „Vyzkoušet jako …“, nebo ručně (heslo vždy `demo`):
+
+| Jméno | Role v appce |
+|---|---|
+| `uzivatelka.jana` | uživatelka Jana Nováková (deník se 3 měsíci záznamů, vzorce, PDF) |
+| `provozovatel` | provozovatel, správa obsahu (správa článků `/admin`) |
+
+Starší `demo1` (= `uzivatelka.jana`), `demo2` a `demo` (= `provozovatel`) fungují dál jako skryté aliasy, na stránce se neukazují. Server jméno přeloží na technický e-mail (`<jméno>@endo-denik-demo.cz`, uživatel ho nevidí) a heslo z env `DEMO_PASSWORD` (`lib/demo-account.ts`, seznam účtů, aliasů a zobrazovaných jmen v `lib/demo-accounts.mjs`). Role demo účtů je pevná v kódu, `ADMIN_EMAILS` ji nemění. Zobrazované jméno (hlavička, PDF pro lékaře) se při zakládání účtu srovná podle seznamu. Původní účty `demoN@endo-denik-demo.cz` v databázi zůstávají, nikdo se na ně už nepřihlašuje. Kdo ještě nemá žádný záznam, dostane po přihlášení fiktivní 4 týdny deníku (`lib/demo-data.ts`).
+
+Demo účty i ukázková data vznikají samy, nic se nespouští ručně:
+- **Při produkčním buildu** (`vercel-build`: migrace → `scripts/demo-setup.mjs` → `next build`; v Dockeru při startu) se idempotentně založí chybějící demo účty a nahraje `seed.sql` (deník uživatelky Jany obnovený k dnešku, chybějící články).
+- **Pojistka při přihlášení**: před přihlášením demo jménem server účet ověří a případně založí (`lib/demo-ensure.ts`).
+- Účty se zapisují přímo do schématu `neon_auth` (Neon Auth = Managed Better Auth, uživatelé žijí v naší databázi): `user` s ověřeným e-mailem + `account` typu `credential` s hashem hesla ve formátu Better Auth (scrypt, `lib/demo-provision.mjs`; kompatibilitu hlídá test). Nezávisí to na trusted domains, webhooku `user.before_create` ani na ověřování e-mailu. Když se `DEMO_PASSWORD` změní, heslo účtů se při dalším buildu nebo přihlášení srovná.
 
 ## Spuštění
 
@@ -70,8 +82,8 @@ Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – serve
 cp .env.example .env.local   # hodnoty z Neon konzole
 npm install
 npm run db:migrate
-npm run dev                  # zaregistruj demo@endo-denik-demo.cz
-npm run db:seed              # ukázková data pro demo účet
+npm run db:seed              # demo účty + ukázková data (totéž běží samo při buildu)
+npm run dev
 npm test && npm run lint && npm run build
 ```
 

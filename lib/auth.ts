@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { createNeonAuth } from "@neon/auth/next/server";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { demoAdminRole } from "@/lib/demo-account";
 
 // Tajemství pro cookies odvozujeme z DATABASE_URL, ať není potřeba další secret.
 // Kdo zná DATABASE_URL, má stejně přístup ke všemu.
@@ -33,8 +34,13 @@ export async function requireUser() {
   return user;
 }
 
-/** Admin (správa článků) = e-mail je v env ADMIN_EMAILS (čárkami oddělený seznam). */
+/**
+ * Admin (správa článků) = e-mail je v env ADMIN_EMAILS (čárkami oddělený seznam).
+ * Demo účty mají roli pevnou (lib/demo-account.ts), env ji nezmění.
+ */
 export function isAdmin(user: { email: string } | null) {
+  const demoRole = user?.email ? demoAdminRole(user.email) : undefined;
+  if (demoRole !== undefined) return demoRole;
   const admins = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase());
   return Boolean(user?.email) && admins.includes(user!.email.toLowerCase());
 }
