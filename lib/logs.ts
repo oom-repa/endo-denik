@@ -40,6 +40,16 @@ export async function getLog(userId: string, date: string): Promise<FullLog | nu
   return (await withDetails(logs))[0] ?? null;
 }
 
+/** Má uživatelka záznam pro daný den? (denní připomínka) */
+export async function hasLog(userId: string, date: string) {
+  const rows = await db()
+    .select({ id: dailyLogs.id })
+    .from(dailyLogs)
+    .where(and(eq(dailyLogs.userId, userId), eq(dailyLogs.date, date)))
+    .limit(1);
+  return rows.length > 0;
+}
+
 async function withDetails(logs: (typeof dailyLogs.$inferSelect)[]): Promise<FullLog[]> {
   const ids = logs.map((l) => l.id);
   if (!ids.length) return [];

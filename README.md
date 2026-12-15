@@ -26,7 +26,7 @@ Endometrióza postihuje zhruba každou desátou ženu a k diagnóze se čeká ro
 - Všude upozornění, že jde o informace a osobní data, ne diagnózu ani léčbu.
 
 ### Co záměrně není v rozsahu
-- Předpovědi a „hlídač“ vzplanutí (další fáze, teď jen popisné vzorce), oznámení a připomínky, komunita a sdílení, napojení na lékaře a nositelnou elektroniku, platby, diagnostická tvrzení.
+- Předpovědi a „hlídač“ vzplanutí (další fáze, teď jen popisné vzorce), e-mailová a push oznámení (denní připomínka zatím jen v appce a jako oznámení otevřeného prohlížeče), komunita a sdílení, napojení na lékaře a nositelnou elektroniku, platby, diagnostická tvrzení.
 
 ### Hotovo, když
 1. Denní záznam vyplním na mobilu do minuty; kalendář se barví podle bolesti.
@@ -60,9 +60,9 @@ Stejný popis je v appce na stránce **O tomto demu** (`/o-demu`, odkaz z přihl
 
 **Role.** *Uživatelka* (`uzivatelka.jana`) – deník, kalendář, vzorce, PDF, články. *Provozovatel* (`provozovatel`) – správa článků se zdroji. Heslo vždy `demo`, na přihlašovací stránce tlačítka „Vyzkoušet jako …“.
 
-**Co opravdu funguje.** Přihlášení a oddělená data (každý vidí jen svůj deník), tlačítko „Přegenerovat demo data“ (Správa, O tomto demu), denní záznam včetně „Dnes bez potíží“, kalendář podle bolesti, vzorce počítané z uložených záznamů, PDF pro lékaře, správa a publikace článků, export dat (JSON, CSV) a smazání účtu, zpětná vazba z každé stránky.
+**Co opravdu funguje.** Přihlášení a oddělená data (každý vidí jen svůj deník), tlačítko „Přegenerovat demo data“ (Správa, O tomto demu), denní záznam včetně „Dnes bez potíží“, kalendář podle bolesti, vzorce počítané z uložených záznamů, PDF pro lékaře, správa a publikace článků, denní připomínka zápisu (pruh v appce + oznámení prohlížeče), export dat (JSON, CSV) a smazání účtu, zpětná vazba z každé stránky.
 
-**Co je simulované nebo chybí.** Všechna data jsou vymyšlená (deník Jany za 90 dní, 4 týdny historie pro každý nový účet). Demo účty mají pevnou roli a společné heslo; registrace jen pro povolené adresy. Články jsou ukázkové, nekontroloval je lékař. Chybí předpovědi a hlídač vzplanutí, komunita, napojení na lékaře a nositelnou elektroniku, platby.
+**Co je simulované nebo chybí.** Všechna data jsou vymyšlená (deník Jany za 90 dní, 4 týdny historie pro každý nový účet). Demo účty mají pevnou roli a společné heslo; registrace jen pro povolené adresy. Články jsou ukázkové, nekontroloval je lékař. Oznámení připomínky chodí jen při otevřené appce (stačí na pozadí), bez e-mailu a push; nastavení platí pro prohlížeč. Chybí předpovědi a hlídač vzplanutí, komunita, napojení na lékaře a nositelnou elektroniku, platby.
 
 **Ukázka za pět minut.**
 1. Přihlašovací stránka → „Vyzkoušet jako Uživatelka Jana“.
@@ -75,6 +75,7 @@ Stejný popis je v appce na stránce **O tomto demu** (`/o-demu`, odkaz z přihl
 
 - `app/zaznam/[datum]` – denní záznam (`components/log-form.tsx`), `app/kalendar`, `app/vzorce`, `app/export` + `app/api/export/pdf`, `app/clanky`, `app/admin` (správa článků), `app/ucet` (export JSON/CSV, smazání účtu)
 - Správa článků (`/admin`) jen pro e-maily v env `ADMIN_EMAILS` (čárkami oddělené); smazání účtu maže data i `neon_auth."user"` v jedné transakci, protože Neon Auth samoobslužné `deleteUser` nenabízí (404).
+- Denní připomínka (`/ucet`): zapnutí a čas se ukládají v prohlížeči (`lib/reminder.ts`, `lib/reminder-client.ts`). Po zvoleném čase, dokud chybí dnešní záznam, ukazuje layout pruh s odkazem a „Dnes bez potíží“ (`components/daily-reminder.tsx`); s povolenými oznámeními přijde ve zvolený čas oznámení prohlížeče přes `public/sw.js` (klik otevře dnešní záznam). Push se zavřenou appkou by potřeboval VAPID klíče a plánovač.
 - `app/actions.ts` – server actions (uložení záznamu, „dnes bez potíží“, článek, smazání účtu)
 - `lib/logs.ts` – veškerý přístup k deníku (vždy podle `userId`); `lib/patterns.ts` – vzorce a korelace (čisté funkce); `lib/pdf.ts` – PDF pro lékaře; `lib/options.ts` – číselníky a barvy bolesti
 - `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `lib/demo-seed.mjs` – výchozí demo data: 90 dní fiktivního deníku k dnešku + 4 články a 1 koncept (automaticky při buildu přes `scripts/demo-setup.mjs`) a jejich úplná obnova `resetDemoData`

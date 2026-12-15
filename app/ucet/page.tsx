@@ -1,5 +1,7 @@
 import { DeleteAccountButton } from "@/components/delete-account-button";
+import { ReminderSettings } from "@/components/reminder-settings";
 import { requireUser } from "@/lib/auth";
+import { todayPrague } from "@/lib/dates";
 
 export default async function AccountPage() {
   const user = await requireUser();
@@ -10,6 +12,10 @@ export default async function AccountPage() {
       <section className="card">
         <p className="text-sm text-stone-500">Přihlášena jako</p>
         <p className="font-semibold">{user.email}</p>
+      </section>
+      <section className="card flex flex-col gap-2">
+        <h2 className="font-semibold">Denní připomínka</h2>
+        <ReminderSettings today={todayPrague()} />
       </section>
       <section className="card flex flex-col gap-2">
         <h2 className="font-semibold">Moje data</h2>

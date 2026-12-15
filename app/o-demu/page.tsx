@@ -16,6 +16,7 @@ const WORKS = [
   "Vzorce: bolest v čase, průměrná bolest podle dne cyklu, četnost symptomů a souvislosti spouštěčů řečené větou s počtem pozorování. Vše se počítá z uložených záznamů.",
   "PDF pro lékaře za zvolené období (graf, kalendář, symptomy, dny se silnou bolestí, léky) – skutečně se vygeneruje a stáhne.",
   "Články s tipy a povinnými zdroji; provozovatel je zakládá, upravuje a publikuje ve Správě.",
+  "Denní připomínka zápisu (Účet): po zvoleném čase pruh v appce s odkazem na dnešní záznam a „Dnes bez potíží“; s povolenými oznámeními i oznámení prohlížeče.",
   "Export vlastních dat (JSON, CSV) a smazání účtu se vším.",
   "Tlačítko „Přegenerovat demo data“ (ve Správě a níže na této stránce po přihlášení demo účtem) vrátí demo do výchozího stavu.",
   "Zpětná vazba: plovoucí tlačítko na každé stránce uloží hlášení pro vývojáře i s technickým kontextem stránky.",
@@ -24,6 +25,7 @@ const WORKS = [
 const SIMULATED = [
   "Všechna data jsou vymyšlená: deník uživatelky Jany (posledních 90 dní) i 4 týdny historie, které dostane každý nový účet, aby bylo hned co ukázat.",
   "Demo účty mají pevnou roli a společné heslo, přihlašují se bez registrace. Registrace vlastního účtu je povolená jen pro vybrané adresy.",
+  "Oznámení připomínky přijde jen tehdy, když je appka v prohlížeči otevřená (stačí na pozadí); e-mail ani push se zavřenou appkou zatím nejsou. Nastavení připomínky platí pro daný prohlížeč.",
   "Články jsou ukázkové, zatím je nekontroloval lékař.",
   "Zatím chybí: předpovědi a „hlídač“ vzplanutí, komunita a sdílení, napojení na lékaře a nositelnou elektroniku, platby. Appka záměrně neradí léčbu.",
 ];
