@@ -46,7 +46,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <main className="mx-auto max-w-3xl px-4 py-5">{children}</main>
         <footer className="mx-auto max-w-3xl px-4 pb-20 text-xs text-stone-500">
-          Informační obsah, nenahrazuje lékařskou péči. Vzorce jsou z tvých osobních záznamů, nejde o diagnózu.
+          Informační obsah, nenahrazuje lékařskou péči. Vzorce jsou z tvých osobních záznamů, nejde o diagnózu.{" "}
+          <Link href="/o-demu" className="underline">
+            O tomto demu
+          </Link>
         </footer>
         <FeedbackButton />
       </body>

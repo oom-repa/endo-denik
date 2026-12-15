@@ -52,6 +52,25 @@ Endometrióza postihuje zhruba každou desátou ženu a k diagnóze se čeká ro
 - Rozhoduje, jestli prototyp ukáže podnikatelský potenciál nápadu.
 - Repo je veřejné: žádná tajemství, v seedu jen vymyšlená data.
 
+## Demo
+
+Stejný popis je v appce na stránce **O tomto demu** (`/o-demu`, odkaz z přihlašovací stránky, úvodu i z patičky po přihlášení; `app/o-demu/page.tsx`).
+
+**K čemu appka slouží.** Deník pro ženy s endometriózou: za minutu denně zapíše bolest, symptomy a možné spouštěče, appka ukáže vzorce (např. bolest podle dne cyklu) a připraví PDF pro lékaře. Neradí léčbu.
+
+**Role.** *Uživatelka* (`uzivatelka.jana`) – deník, kalendář, vzorce, PDF, články. *Provozovatel* (`provozovatel`) – správa článků se zdroji. Heslo vždy `demo`, na přihlašovací stránce tlačítka „Vyzkoušet jako …“.
+
+**Co opravdu funguje.** Přihlášení a oddělená data (každý vidí jen svůj deník), denní záznam včetně „Dnes bez potíží“, kalendář podle bolesti, vzorce počítané z uložených záznamů, PDF pro lékaře, správa a publikace článků, export dat (JSON, CSV) a smazání účtu, zpětná vazba z každé stránky.
+
+**Co je simulované nebo chybí.** Všechna data jsou vymyšlená (deník Jany za 90 dní, 4 týdny historie pro každý nový účet). Demo účty mají pevnou roli a společné heslo; registrace jen pro povolené adresy. Články jsou ukázkové, nekontroloval je lékař. Chybí předpovědi a hlídač vzplanutí, komunita, napojení na lékaře a nositelnou elektroniku, platby.
+
+**Ukázka za pět minut.**
+1. Přihlašovací stránka → „Vyzkoušet jako Uživatelka Jana“.
+2. Dnes: vyplnit a uložit záznam → kalendář obarvený podle bolesti.
+3. Vzorce: bolest podle dne cyklu a věta o mléčných výrobcích s počtem pozorování.
+4. Pro lékaře: stáhnout PDF za 90 dní.
+5. Odhlásit, „Vyzkoušet jako Provozovatel“ → Správa: článek se zdroji a koncept.
+
 ## Struktura
 
 - `app/zaznam/[datum]` – denní záznam (`components/log-form.tsx`), `app/kalendar`, `app/vzorce`, `app/export` + `app/api/export/pdf`, `app/clanky`, `app/admin` (správa článků), `app/ucet` (export JSON/CSV, smazání účtu)
