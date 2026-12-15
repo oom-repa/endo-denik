@@ -60,7 +60,7 @@ Stejný popis je v appce na stránce **O tomto demu** (`/o-demu`, odkaz z přihl
 
 **Role.** *Uživatelka* (`uzivatelka.jana`) – deník, kalendář, vzorce, PDF, články. *Provozovatel* (`provozovatel`) – správa článků se zdroji. Heslo vždy `demo`, na přihlašovací stránce tlačítka „Vyzkoušet jako …“.
 
-**Co opravdu funguje.** Přihlášení a oddělená data (každý vidí jen svůj deník), denní záznam včetně „Dnes bez potíží“, kalendář podle bolesti, vzorce počítané z uložených záznamů, PDF pro lékaře, správa a publikace článků, export dat (JSON, CSV) a smazání účtu, zpětná vazba z každé stránky.
+**Co opravdu funguje.** Přihlášení a oddělená data (každý vidí jen svůj deník), tlačítko „Přegenerovat demo data“ (Správa, O tomto demu), denní záznam včetně „Dnes bez potíží“, kalendář podle bolesti, vzorce počítané z uložených záznamů, PDF pro lékaře, správa a publikace článků, export dat (JSON, CSV) a smazání účtu, zpětná vazba z každé stránky.
 
 **Co je simulované nebo chybí.** Všechna data jsou vymyšlená (deník Jany za 90 dní, 4 týdny historie pro každý nový účet). Demo účty mají pevnou roli a společné heslo; registrace jen pro povolené adresy. Články jsou ukázkové, nekontroloval je lékař. Chybí předpovědi a hlídač vzplanutí, komunita, napojení na lékaře a nositelnou elektroniku, platby.
 
@@ -77,7 +77,7 @@ Stejný popis je v appce na stránce **O tomto demu** (`/o-demu`, odkaz z přihl
 - Správa článků (`/admin`) jen pro e-maily v env `ADMIN_EMAILS` (čárkami oddělené); smazání účtu maže data i `neon_auth."user"` v jedné transakci, protože Neon Auth samoobslužné `deleteUser` nenabízí (404).
 - `app/actions.ts` – server actions (uložení záznamu, „dnes bez potíží“, článek, smazání účtu)
 - `lib/logs.ts` – veškerý přístup k deníku (vždy podle `userId`); `lib/patterns.ts` – vzorce a korelace (čisté funkce); `lib/pdf.ts` – PDF pro lékaře; `lib/options.ts` – číselníky a barvy bolesti
-- `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `seed.sql` – 90 dní fiktivních dat + 4 články a 1 koncept (automaticky při buildu přes `scripts/demo-setup.mjs`)
+- `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `lib/demo-seed.mjs` – výchozí demo data: 90 dní fiktivního deníku k dnešku + 4 články a 1 koncept (automaticky při buildu přes `scripts/demo-setup.mjs`) a jejich úplná obnova `resetDemoData`
 - Zpětná vazba: plovoucí tlačítko na každé stránce (`components/feedback.tsx`) a otázky ve správnou chvíli (po 7. dni se záznamem v kalendáři po uložení, palec u zjištění ve Vzorcích, „Bylo to užitečné?“ u článku). `app/api/feedback` uloží hlášení do tabulky `feedback` a s env `FEEDBACK_GITHUB_TOKEN` založí issue v `FEEDBACK_GITHUB_REPO` (výchozí `oom-repa/zpetna-vazba`) se štítkem `endo-denik`. Přikládá se stránka, verze, prohlížeč, okno, poslední chyba z konzole, účet a role a `?od=jmeno` (cookie); záznamy z deníku nikdy (`lib/feedback.ts`).
 - `tests/` – `node --test` (vzorce; oprávnění jen s `DATABASE_URL`)
 
@@ -91,7 +91,8 @@ Vyzkoušení bez registrace: na přihlašovací stránce tlačítka „Vyzkouše
 Starší `demo1` (= `uzivatelka.jana`), `demo2` a `demo` (= `provozovatel`) fungují dál jako skryté aliasy, na stránce se neukazují. Server jméno přeloží na technický e-mail (`<jméno>@endo-denik-demo.cz`, uživatel ho nevidí) a heslo z env `DEMO_PASSWORD` (`lib/demo-account.ts`, seznam účtů, aliasů a zobrazovaných jmen v `lib/demo-accounts.mjs`). Role demo účtů je pevná v kódu, `ADMIN_EMAILS` ji nemění. Zobrazované jméno (hlavička, PDF pro lékaře) se při zakládání účtu srovná podle seznamu. Původní účty `demoN@endo-denik-demo.cz` v databázi zůstávají, nikdo se na ně už nepřihlašuje. Kdo ještě nemá žádný záznam, dostane po přihlášení fiktivní 4 týdny deníku (`lib/demo-data.ts`).
 
 Demo účty i ukázková data vznikají samy, nic se nespouští ručně:
-- **Při produkčním buildu** (`vercel-build`: migrace → `scripts/demo-setup.mjs` → `next build`; v Dockeru při startu) se idempotentně založí chybějící demo účty a nahraje `seed.sql` (deník uživatelky Jany obnovený k dnešku, chybějící články).
+- **Při produkčním buildu** (`vercel-build`: migrace → `scripts/demo-setup.mjs` → `next build`; v Dockeru při startu) se idempotentně založí chybějící demo účty a nahrají výchozí data z `lib/demo-seed.mjs` (deník uživatelky Jany obnovený k dnešku, chybějící články).
+- **Přegenerovat demo data**: tlačítko ve Správě (`/admin`) a na stránce O tomto demu (pro demo účty) po potvrzení smaže deníky a menstruace všech demo účtů (`…@endo-denik-demo.cz`), zbytky automatických testů (`user_id` `test-…`) a všechny články a nahraje výchozí sadu znovu včetně demo účtů pro všechny role; data jsou vždy relativně k dnešku. Účty mimo demo a zpětná vazba zůstávají. Z příkazové řádky `npm run db:reset-demo`. Integrační test `tests/access.test.ts` po sobě maže vlastní data.
 - **Pojistka při přihlášení**: před přihlášením demo jménem server účet ověří a případně založí (`lib/demo-ensure.ts`).
 - Účty se zapisují přímo do schématu `neon_auth` (Neon Auth = Managed Better Auth, uživatelé žijí v naší databázi): `user` s ověřeným e-mailem + `account` typu `credential` s hashem hesla ve formátu Better Auth (scrypt, `lib/demo-provision.mjs`; kompatibilitu hlídá test). Nezávisí to na trusted domains, webhooku `user.before_create` ani na ověřování e-mailu. Když se `DEMO_PASSWORD` změní, heslo účtů se při dalším buildu nebo přihlášení srovná.
 
@@ -102,6 +103,7 @@ cp .env.example .env.local   # hodnoty z Neon konzole
 npm install
 npm run db:migrate
 npm run db:seed              # demo účty + ukázková data (totéž běží samo při buildu)
+npm run db:reset-demo        # smazat demo data a nahrát výchozí sadu znovu (totéž tlačítko ve Správě)
 npm run dev
 npm test && npm run lint && npm run build
 ```

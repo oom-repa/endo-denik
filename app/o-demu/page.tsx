@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { currentUser } from "@/lib/auth";
+import { ResetDemoButton } from "@/components/reset-demo-button";
+import { canResetDemo, currentUser } from "@/lib/auth";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD_LOGIN } from "@/lib/demo-account";
 
 export const metadata = { title: "O tomto demu · Endo deník" };
@@ -16,6 +17,7 @@ const WORKS = [
   "PDF pro lékaře za zvolené období (graf, kalendář, symptomy, dny se silnou bolestí, léky) – skutečně se vygeneruje a stáhne.",
   "Články s tipy a povinnými zdroji; provozovatel je zakládá, upravuje a publikuje ve Správě.",
   "Export vlastních dat (JSON, CSV) a smazání účtu se vším.",
+  "Tlačítko „Přegenerovat demo data“ (ve Správě a níže na této stránce po přihlášení demo účtem) vrátí demo do výchozího stavu.",
   "Zpětná vazba: plovoucí tlačítko na každé stránce uloží hlášení pro vývojáře i s technickým kontextem stránky.",
 ];
 
@@ -93,6 +95,17 @@ export default async function AboutDemoPage() {
           ))}
         </ol>
       </section>
+
+      {canResetDemo(user) && (
+        <section className="card flex flex-col gap-2">
+          <h2 className="font-semibold">Vrátit demo do výchozího stavu</h2>
+          <p className="text-sm text-stone-600">
+            Po ukázce nebo testování smaže všechny změny v demu a nahraje výchozí data s daty k dnešku, včetně demo
+            účtů pro všechny role.
+          </p>
+          <ResetDemoButton />
+        </section>
+      )}
     </div>
   );
 }

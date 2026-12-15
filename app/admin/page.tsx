@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ResetDemoButton } from "@/components/reset-demo-button";
 import { requireAdmin } from "@/lib/auth";
 import { listAll } from "@/lib/articles";
 import { CATEGORIES, label } from "@/lib/options";
@@ -32,6 +33,14 @@ export default async function AdminPage() {
           </li>
         ))}
       </ul>
+      <section className="card mt-4 flex flex-col gap-2">
+        <h2 className="font-semibold">Demo data</h2>
+        <p className="text-sm text-stone-600">
+          Smaže záznamy všech demo účtů a vrátí ukázkové články, deník uživatelky Jany (posledních 90 dní k dnešku)
+          i demo účty pro všechny role do výchozího stavu. Jde to opakovat kdykoli.
+        </p>
+        <ResetDemoButton />
+      </section>
     </div>
   );
 }

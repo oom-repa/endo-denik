@@ -3,9 +3,10 @@
 import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin, requireUser } from "@/lib/auth";
+import { canResetDemo, requireAdmin, requireUser } from "@/lib/auth";
 import { isDate } from "@/lib/dates";
-import { db } from "@/lib/db";
+import { resetDemoData } from "@/lib/demo-seed.mjs";
+import { db, pool } from "@/lib/db";
 import { saveLog, type LogInput } from "@/lib/logs";
 import { CATEGORIES } from "@/lib/options";
 import { admins, articles, dailyLogs, feedback, periods } from "@/lib/schema";
@@ -102,4 +103,25 @@ export async function deleteAccount() {
     await tx.update(feedback).set({ userId: null, userEmail: null }).where(eq(feedback.userId, user.id)); // zpětná vazba zůstane anonymně
     await tx.execute(sql`delete from neon_auth."user" where id::text = ${user.id}`);
   });
+}
+
+/**
+ * „Přegenerovat demo data“: smaže všechna demo data a nahraje výchozí sadu (lib/demo-seed.mjs),
+ * včetně demo účtů pro všechny role. Data jsou relativně k dnešku, jde to opakovat kdykoli.
+ */
+export async function resetDemoDataAction(): Promise<{ error?: string }> {
+  const user = await requireUser();
+  if (!canResetDemo(user)) return { error: "Přegenerovat demo data může jen provozovatel nebo demo účet." };
+  if (!process.env.DEMO_PASSWORD) return { error: "Na serveru chybí DEMO_PASSWORD, demo účty nejde založit." };
+  const client = await pool().connect();
+  try {
+    await resetDemoData(client, process.env.DEMO_PASSWORD);
+  } catch (error) {
+    console.error("přegenerování demo dat:", error);
+    return { error: "Přegenerování se nepovedlo, nic se nezměnilo. Zkus to prosím znovu." };
+  } finally {
+    client.release();
+  }
+  revalidatePath("/", "layout");
+  return {};
 }

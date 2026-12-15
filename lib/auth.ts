@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { createNeonAuth } from "@neon/auth/next/server";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { demoAdminRole } from "@/lib/demo-account";
+import { demoAdminRole, isDemoEmail } from "@/lib/demo-account";
 
 // Tajemství pro cookies odvozujeme z DATABASE_URL, ať není potřeba další secret.
 // Kdo zná DATABASE_URL, má stejně přístup ke všemu.
@@ -50,4 +50,9 @@ export async function requireAdmin() {
   const user = await requireUser();
   if (!isAdmin(user)) notFound();
   return user;
+}
+
+/** Smí přegenerovat demo data: provozovatel (admin) nebo kdokoli přihlášený demo účtem. */
+export function canResetDemo(user: { email: string } | null) {
+  return Boolean(user && (isAdmin(user) || isDemoEmail(user.email)));
 }
