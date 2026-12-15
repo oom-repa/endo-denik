@@ -84,6 +84,9 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
               </span>
             </button>
           ))}
+          <Link href="/o-demu" className="text-sm text-clay underline">
+            O tomto demu – co funguje a jak ho předvést
+          </Link>
         </div>
       )}
       {mode === "sign-up" ? (

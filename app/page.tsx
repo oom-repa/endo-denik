@@ -29,6 +29,11 @@ export default async function Home() {
       <p className="mt-8 text-sm text-stone-500">
         Tvoje záznamy vidíš jen ty. Appka neradí léčbu – sleduje a ukazuje vzorce z tvých dat.
       </p>
+      <p className="mt-4 text-sm">
+        <Link href="/o-demu" className="text-clay underline">
+          O tomto demu
+        </Link>
+      </p>
     </div>
   );
 }

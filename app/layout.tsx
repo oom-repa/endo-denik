@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { currentUser, isAdmin } from "@/lib/auth";
+import { todayPrague } from "@/lib/dates";
+import { hasLog } from "@/lib/logs";
+import { DailyReminder } from "@/components/daily-reminder";
 import { FeedbackButton } from "@/components/feedback";
 import { SignOutButton } from "@/components/sign-out-button";
 import "./globals.css";
@@ -20,6 +23,8 @@ const NAV = [
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   const admin = isAdmin(user);
+  const today = todayPrague();
+  const loggedToday = user ? await hasLog(user.id, today).catch(() => true) : true;
 
   return (
     <html lang="cs">
@@ -44,9 +49,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </nav>
           )}
         </header>
+        {user && <DailyReminder today={today} loggedToday={loggedToday} />}
         <main className="mx-auto max-w-3xl px-4 py-5">{children}</main>
         <footer className="mx-auto max-w-3xl px-4 pb-20 text-xs text-stone-500">
-          Informační obsah, nenahrazuje lékařskou péči. Vzorce jsou z tvých osobních záznamů, nejde o diagnózu.
+          Informační obsah, nenahrazuje lékařskou péči. Vzorce jsou z tvých osobních záznamů, nejde o diagnózu.{" "}
+          <Link href="/o-demu" className="underline">
+            O tomto demu
+          </Link>
         </footer>
         <FeedbackButton />
       </body>
