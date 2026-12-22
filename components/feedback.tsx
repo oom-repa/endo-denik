@@ -26,13 +26,15 @@ type Payload = {
   thumbsUp?: boolean;
 };
 
-async function sendFeedback(payload: Payload) {
+const SEND_ERROR = "Odeslání se nepovedlo, zkuste to prosím znovu.";
+
+async function sendFeedback(payload: Payload): Promise<string | null> {
   const res = await fetch("/api/feedback", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...payload, context: context() }),
   });
-  return res.ok;
+  return res.ok ? null : ((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? SEND_ERROR;
 }
 
 /** Zachytávání poslední chyby z konzole a uložení `?od=jmeno` do cookie. */
@@ -116,13 +118,15 @@ export function FeedbackButton() {
   const [text, setText] = useState("");
   const [who, setWho] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [error, setError] = useState("");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setState("sending");
-    const ok = await sendFeedback({ kind, text, who });
-    setState(ok ? "sent" : "error");
-    if (ok) setText("");
+    const failed = await sendFeedback({ kind, text, who });
+    setError(failed ?? "");
+    setState(failed ? "error" : "sent");
+    if (!failed) setText("");
   }
 
   if (!open) {
@@ -171,7 +175,7 @@ export function FeedbackButton() {
           <p className="text-xs text-stone-500">
             Přiložíme adresu stránky, prohlížeč a případnou chybu. Záznamy z deníku nikdy.
           </p>
-          {state === "error" && <p className="text-sm text-clay">Odeslání se nepovedlo, zkuste to prosím znovu.</p>}
+          {state === "error" && <p className="text-sm text-clay">{error}</p>}
           <button className="btn-primary" disabled={state === "sending" || !text.trim()}>
             {state === "sending" ? "Odesílám…" : "Odeslat"}
           </button>
@@ -190,8 +194,8 @@ function Thumbs({ id, question, compact, onAnswer }: { id: string; question: str
   // Palec se odešle hned (hodnocení se neztratí), nepovinná věta pak jako doplnění s týmž hodnocením.
   async function send(value: boolean, note?: string) {
     if (note !== undefined && !note.trim()) return setSent(true);
-    const ok = await sendFeedback({ kind: "otazka", questionId: id, question, thumbsUp: value, text: note });
-    if (ok && note !== undefined) setSent(true);
+    const failed = await sendFeedback({ kind: "otazka", questionId: id, question, thumbsUp: value, text: note });
+    if (!failed && note !== undefined) setSent(true);
   }
 
   if (sent) return <p className="text-sm text-sage">Děkujeme.</p>;
